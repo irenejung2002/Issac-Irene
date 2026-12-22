@@ -301,7 +301,7 @@ const now=()=>Date.now()+(preview?off:0)*864e5;
 const todayNum=()=>{const t=new Date(now());return t.getFullYear()*1e4+(t.getMonth()+1)*100+t.getDate()};
 const today=()=>DAYS.find(d=>d.num===todayNum());
 const inRange=()=>todayNum()>=DAYS[0].num&&todayNum()<=DAYS[DAYS.length-1].num;
-const openable=d=>d.num===todayNum()||(d.grace&&inRange());
+const openable=d=>d.num===todayNum()||(d.grace&&inRange()&&d.num<=todayNum());
 const both=d=>{const a=postsOn(d.k);return a.some(p=>p.who==='y')&&a.some(p=>p.who==='b')};
 const yPosted=d=>postsOn(d.k).some(p=>p.who==='y');
 function points(){let p=0;for(const d of DAYS){const y=ys()[d.k]||{};p+=(y.amen?15:0)+(yPosted(d)?5:0)+(both(d)?10:0)}return p}
