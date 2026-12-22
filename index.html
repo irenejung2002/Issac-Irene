@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사랑해 연우</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="사랑해 연우">
+<meta name="theme-color" content="#fff6f7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 21s-9-6-9-12a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z%22 fill=%22%23e8344e%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff6f7;--ink:#2a1f22;--mute:#7a6a6e;--red:#e8344e;--pink:#ff8fa3;--soft:#ffe3e8;--gold:#f2b705;--line:#f1dde1;--blue:#2b7bb9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar0{display:none;gap:8px;align-items:center;padding:6px 16px;font-size:13px;flex-wrap:wrap;max-width:560px;margin:0 auto}
+.bar0.on{display:flex}
+#pv{background:var(--gold)}
+#ownbar{background:var(--ink);color:#fff}
+.bar0 button{border:0;border-radius:8px;background:#fff;color:var(--ink);padding:6px 10px;min-height:36px}
+.hud{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:16px 16px 4px}
+.hud h1{font-size:clamp(26px,7vw,32px);user-select:none;cursor:default}
+.hud h1 .th{width:.8em;height:.8em;vertical-align:-.05em;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{15%{transform:scale(1.2)}30%{transform:scale(1)}}
+.hud p{margin:3px 0 0;font-size:14px;color:var(--mute)}
+.dd{flex:none;text-align:right}
+.dd b{font-family:Jua;font-weight:400;font-size:26px;color:var(--red);display:block;line-height:1}
+.dd span{font-size:13px;color:var(--mute)}
+</style>
+<div class="bar0" id="ownbar">보원이 화면 · 연우가 보는 화면은 미리보기로 확인할 수 있어요 <button id="pvon">연우 화면 미리보기</button></div>
+<div class="bar0" id="pv">연우 화면 미리보기 (진짜 기록과 따로 저장돼요) <button id="prev">전날</button><button id="next">다음 날</button><button id="reset">처음부터</button><button id="endv">엔딩 보기</button><button id="pvoff">끝내기</button></div>
+<header class="hud">
+  <div><h1 id="title">사랑해 연우 <svg class="th" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-9-6-9-12a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z" fill="#e8344e"/></svg></h1><p id="date"></p></div>
+  <div class="dd"><b id="dn"></b><span id="dl"></span></div>
+</header>
+
+<!-- ===== 오늘 ===== -->
+<style>
+.stage{position:relative;max-width:560px;margin:0 auto;height:230px;overflow:hidden;user-select:none}
+.stage svg.hero{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:200px;height:200px;cursor:pointer;overflow:visible}
+.stage svg.hero:focus{outline:none}
+.bob{animation:bob 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes bob{to{transform:translateY(-8px)}}
+.squish{animation:squish .45s}
+@keyframes squish{30%{transform:scale(1.15,.85)}60%{transform:scale(.92,1.08)}}
+.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{95%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.mini{position:absolute;bottom:-20px;animation:up 7s linear infinite;opacity:.5}
+@keyframes up{to{transform:translateY(-280px)}}
+.pop{position:absolute;pointer-events:none;animation:rise .9s ease-out forwards;z-index:2}
+@keyframes rise{to{transform:translateY(-60px) scale(1.3);opacity:0}}
+.bub{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:#fff;border-radius:16px;padding:8px 14px;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.06);white-space:nowrap;transition:opacity .3s;opacity:0;pointer-events:none;z-index:3}
+.bub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.lvbar{max-width:560px;margin:0 auto;padding:0 16px}
+.lvbar small{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.lvbar .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
+.lvbar .bar i{display:block;height:100%;background:var(--red);border-radius:6px;transition:width .4s}
+</style>
+<main class="view" id="v-today">
+  <div class="stage" id="stage">
+    <div class="bub" id="bub" role="status"></div>
+    <svg class="hero" id="hero" viewBox="-110 -110 220 220" role="button" tabindex="0" aria-label="하트 쓰다듬기"></svg>
+  </div>
+  <div class="lvbar"><small><span id="lvname"></span><span id="lvnum"></span></small><div class="bar"><i id="lvfill"></i></div></div>
+
+  <style>
+  .feed{max-width:560px;margin:0 auto;padding:16px}
+  .gift{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:0;border-radius:22px;background:var(--red);color:#fff;padding:18px;box-shadow:0 10px 24px -14px rgba(232,52,78,.9)}
+  .gift b{font-family:Jua;font-weight:400;font-size:22px;display:block}
+  .gift small{color:#ffd9de;font-size:14px}
+  .gift.seen{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .gift.seen small{color:var(--mute)}
+  .gift svg{flex:none}
+  .wob{animation:wob 1.3s ease-in-out infinite}
+  @keyframes wob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+  .qcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:12px}
+  .qcard .lab{font-size:13px;color:var(--red)}
+  .qcard h3{font-size:22px;line-height:1.35;margin:4px 0 12px}
+  .ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .a{border-radius:16px;padding:12px;background:var(--soft);font-size:15px;min-height:86px}
+  .a.me{background:#fff0f3}
+  .a small{display:block;font-family:Jua;font-size:14px;color:var(--red);margin-bottom:4px}
+  .a.lock{background:repeating-linear-gradient(45deg,#f6eef0,#f6eef0 8px,#fbf6f7 8px,#fbf6f7 16px);color:var(--mute);display:flex;flex-direction:column;justify-content:center}
+  .pin{display:flex;gap:6px;margin-top:8px}
+  .phb{flex:none;width:46px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--red);display:grid;place-items:center;padding:0}
+  .pimg{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-top:6px}
+  .pin input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:16px "Gowun Dodum",sans-serif;background:#fff;color:var(--ink)}
+  .pin button{flex:none;min-height:46px;border:0;border-radius:12px;background:var(--red);color:#fff;font-family:Jua;font-size:16px;padding:0 16px}
+  .posts{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .pst{max-width:85%;border-radius:16px;padding:8px 12px;background:var(--soft)}
+  .pst.pb{align-self:flex-end;background:#eef4fb}
+  .pst small{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+  .pst p{margin:2px 0 0;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+  .pdel{border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;padding:4px;min-height:24px}
+  .qbtn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-family:Jua;font-size:18px;margin-top:10px}
+  .wait{background:#fff;border:1px dashed var(--pink);border-radius:20px;padding:18px;text-align:center;color:var(--mute)}
+  .wait b{font-family:Jua;font-weight:400;font-size:22px;color:var(--ink);display:block;margin-bottom:4px}
+  .later{margin-top:16px}
+  .later h3{font-size:18px;margin-bottom:8px}
+  .later button{display:flex;justify-content:space-between;width:100%;border:1px dashed var(--pink);background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:6px;min-height:48px}
+  .later small{color:var(--mute)}
+  .status{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .status span{background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:14px}
+  .status span.ok{background:var(--red);color:#fff;border-color:transparent}
+  </style>
+  <section class="feed" id="feed"></section>
+</main>
+
+<!-- ===== 달력 ===== -->
+<style>
+.ph{max-width:560px;margin:0 auto;padding:6px 16px 0}
+.ph h2{font-size:28px}
+.ph p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.pane{max-width:560px;margin:0 auto;padding:14px 16px 24px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wk{font-size:12px;color:var(--mute);text-align:center}
+.day{aspect-ratio:1;border-radius:12px;background:#f3e9eb;color:var(--mute);font-family:Jua;font-size:15px;position:relative;display:grid;place-items:center;border:0;padding:0}
+.day.tdy{background:#fff;outline:2px solid var(--red);color:var(--red)}
+.day.miss{background:#eee5e7;color:#b9aaae}
+.day.grace{background:#fff;outline:1px dashed var(--pink);color:var(--ink)}
+.day.op{background:#ffc2cd;color:var(--ink)}
+.day.both{background:var(--red);color:#fff}
+.day.sp::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.mon{grid-column:1/-1;font-family:Jua;font-size:17px;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:14px 0 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 4px;text-align:center}
+.sum b{font-family:Jua;font-weight:400;font-size:26px;color:var(--red);display:block;line-height:1.1}
+.sum small{font-size:12px;color:var(--mute)}
+</style>
+<section class="view" id="v-calendar" hidden>
+  <div class="ph"><h2>우리 달력</h2><p>12월 22일부터 1월 31일까지, 매일 선물이 하나씩 열려요.</p></div>
+  <div class="pane">
+    <div class="sum"><div><b id="s1">0</b><small>열어 본 선물</small></div><div><b id="s2">0</b><small>둘 다 한마디 남긴 날</small></div><div><b id="s3">0</b><small>남은 날</small></div></div>
+    <div class="days" id="days"></div>
+    <div class="legend"><span><i style="background:#e8344e"></i>선물도 열고 둘 다 한마디 남겼어요</span><span><i style="background:#ffc2cd"></i>선물을 열었어요</span><span><i style="background:#fff;outline:1px dashed #ff8fa3"></i>언제든 열 수 있는 날</span><span><i style="background:#eee5e7"></i>지나간 날</span></div>
+  </div>
+</section>
+
+<!-- ===== 우리 기록 / 준비 ===== -->
+<style>
+.log{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left}
+.log small{color:var(--red);font-size:13px;display:block}
+.log p{margin:4px 0 0;font-size:15px}
+.log .b{color:var(--blue)}
+.prep{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px;min-height:52px}
+.prep b{font-family:Jua;font-weight:400;font-size:17px;flex:none;width:52px}
+.prep span.t{flex:1;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;gap:4px;flex:none}
+.chips i{font-style:normal;font-size:11px;border-radius:8px;padding:2px 6px;background:#f3e9eb;color:#b9aaae}
+.chips i.on{background:var(--red);color:#fff}
+.tip{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;font-size:14px;color:var(--mute);margin-bottom:12px}
+</style>
+<section class="view" id="v-box" hidden>
+  <div class="ph"><h2 id="boxT">우리 기록</h2><p id="boxP">둘이 같이 답한 질문과 열어 본 편지가 모여요.</p></div>
+  <div class="pane" id="box"></div>
+</section>
+
+<!-- ===== 메뉴 ===== -->
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:var(--mute);text-decoration:none;font-size:13px;position:relative}
+.nav a[aria-current=page]{color:var(--red)}
+.nav svg{width:26px;height:26px}
+.dot{position:absolute;top:10px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--red)}
+</style>
+<nav class="nav"><div>
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/></svg>오늘<span class="dot" id="dot" hidden></span></a>
+  <a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</a>
+  <a href="#box" data-v="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/></svg><span id="navBox">게시판</span></a>
+</div></nav>
+
+<!-- ===== 팝업 ===== -->
+<style>
+.ov{position:fixed;inset:0;background:rgba(42,31,34,.5);z-index:10;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));position:relative;animation:sl .25s ease-out}
+@keyframes sl{from{transform:translateY(40px);opacity:0}}
+@media(min-width:620px){.ov{align-items:center}.sheet{border-radius:22px}}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:26px;color:var(--mute)}
+.tag{font-size:13px;color:var(--red)}
+.sheet h3{font-size:26px;margin:4px 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:10px}
+.card small{color:var(--red);font-size:13px;display:block}
+.card .w{font-size:18px;line-height:1.75;margin-top:4px;white-space:pre-line}
+.card b.r{display:block;margin-top:6px;font-family:Jua;font-weight:400;font-size:17px}
+.letter{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;white-space:pre-line;line-height:1.85;margin-top:10px;font-size:17px}
+.big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--red);color:#fff;font-family:Jua;font-size:20px;margin-top:14px}
+.big.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.big.sm{min-height:46px;font-size:16px}
+.big:disabled{background:#d8c9cc;color:#fff}
+.q{font-family:Jua;font-size:22px;line-height:1.35;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+label.f{display:block;font-size:14px;color:var(--mute);margin-top:14px}
+textarea,input.f{width:100%;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:16px/1.5 "Gowun Dodum",sans-serif;padding:12px}
+textarea{min-height:110px}
+video,audio{display:block;width:100%;border-radius:14px;margin-top:10px}
+video{max-height:60vh;background:#000}
+.boxanim{display:block;margin:4px auto 0;border:0;background:none;padding:0;animation:wob 1.2s ease-in-out infinite}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:.25s;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="vid" accept="video/*" hidden>
+<input type="file" id="pimg" accept="image/*" hidden>
+
+<script>
+{
+/* ================= 기본 내용 =================
+   보원이 화면의 "준비하기"에서 날짜별로 편지·말씀·질문·영상을 직접 바꿀 수 있어요. 여기 적힌 건 비어 있을 때 쓰는 기본값이에요.
+   verse = 말씀 장절, text = 말씀 본문, msg = 편지, sp = 특별한 날, q = 우리 질문, audio = 목소리 파일(Claude가 넣어 드려요)
+   GRACE = 핸드폰을 못 볼 수도 있는 날: 기간 안에서 언제든 열 수 있어요 */
+const NAME='연우',ME='보원이',SIGN='보원';
+const SB_URL='https://lohsynlibhggizvkbeai.supabase.co',SB_KEY='sb_publishable_TH0uudBcJOX8NW-WDsn_Bw_udFFw3X8';
+const GRACE=['12-24','12-25','12-26','12-27'];
+/* 편지와 말씀은 공개 코드에 넣지 않고 Supabase에만 있어요 */
+const GENERIC=[`오늘도 네 하루를 응원해.`,`밥은 잘 챙겨 먹었어? 오늘도 고생했어.`,`문득 네 생각이 나서, 물 한 바가지 보태.`,`우리 하트 쑥쑥 크는 중이야. 너도 오늘 수고했어.`,`보고 싶다는 말을 오늘은 말씀으로 대신할게.`,`오늘 하루 너를 지켜 주시길 기도했어.`];
+const QUESTIONS=['요즘 하나님께 제일 많이 하는 기도는?','우리가 처음 만난 날, 첫인상은 어땠어?','오늘 가장 감사했던 순간은?','상대에게 고마웠던 작은 순간 하나','요즘 마음에 남은 말씀 한 구절','같이 꼭 가 보고 싶은 곳은?','상대의 어떤 모습이 제일 좋아?','올해 우리에게 일어난 가장 좋은 일은?','힘들 때 서로에게 듣고 싶은 말은?','내년에 같이 해 보고 싶은 것 하나','상대를 생각하면 떠오르는 노래나 장면은?','오늘 누구를 위해 기도하고 싶어?','10년 뒤 우리는 어떤 모습일까?','지금 제일 먹고 싶은 건?'];
+const FINAL={msg:`${NAME}에게\n\n크리스마스부터 키르기스스탄까지, 매일 이 상자를 열어 줘서 고마워.\n여기 모인 말씀과 대답들이 우리 둘만의 기록이야.\n집에 온 걸 환영해. 사랑해.\n\n— ${SIGN}`};
+/* ================= 내용 끝 ================= */
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const DAYS=[];
+for(let d=new Date(2026,11,22);d<=new Date(2027,0,31);d.setDate(d.getDate()+1)){
+  const k=pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  DAYS.push({k,label:(d.getMonth()+1)+'.'+d.getDate(),full:`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`,num:d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(),m:d.getMonth()+1,dow:d.getDay(),base:{},grace:GRACE.includes(k)});
+}
+DAYS.forEach((d,i)=>{d.i=i;d.qdef=d.base.q||QUESTIONS[i%QUESTIONS.length]});
+const LV=[[0,'작은 하트'],[40,'콩닥 하트'],[100,'반짝 하트'],[180,'두근 하트'],[280,'날개 하트'],[400,'따뜻한 하트'],[540,'빛나는 하트'],[700,'우리 하트']];
+
+/* ---------- 데이터: Supabase (링크의 열쇠로만 열려요) ---------- */
+const qs=new URLSearchParams(location.search);
+let TOK=qs.get('k')||qs.get('a')||'';try{if(TOK)localStorage.setItem('oh-tok',TOK);else TOK=localStorage.getItem('oh-tok')||''}catch(e){}
+const sb=window.supabase?.createClient?.(SB_URL,SB_KEY);
+let S={days:{},kid:{},posts:{},final:null},PY={},PP={},off=0,preview=false,role='kid',ready=false,netErr=false;
+try{const p=JSON.parse(localStorage.getItem('oh-preview')||'null');if(p){PY=p.y||{};PP=p.p||{};off=p.off||0}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem('oh-preview',JSON.stringify({y:PY,p:PP,off}))}catch(e){}};
+const ys=()=>preview?PY:S.kid;
+const bs=()=>({final:S.final});
+const owner=()=>role==='owner'&&!preview;
+const posts=()=>preview?PP:S.posts;
+const pk=at=>{const t=new Date(at);return pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const postsOn=k=>Object.values(posts()).filter(p=>pk(p.at)===k);
+const sorted=()=>Object.entries(posts()).map(([id,p])=>({id,...p})).sort((a,b)=>b.at-a.at);
+const ms=x=>x?new Date(x).getTime():0;
+async function refresh(){
+  if(!sb||!TOK){ready=true;drawAll();return}
+  const {data,error}=await sb.rpc('get_all',{tok:TOK});
+  if(error){console.log(error);netErr=true;ready=true;drawAll();return}
+  netErr=false;role=data.role==='admin'?'owner':'kid';
+  const dm={};(data.days||[]).forEach(r=>dm[r.k]=r);
+  DAYS.forEach(d=>{const r=dm[d.k]||{};d.base={verse:r.verse||'',text:r.text||'',msg:r.msg||'',sp:r.sp||'',raw:r.raw,video:r.video||''};d.grace=!!r.grace||d.grace});
+  const km={};for(const k in data.kid||{}){const v=data.kid[k];km[k]={open:ms(v.open),amen:ms(v.amen)}}
+  const pm={};(data.posts||[]).forEach(p=>pm[p.id]={who:p.who,text:p.text||'',img:p.img||'',at:ms(p.at)});
+  S={days:dm,kid:km,posts:pm,final:data.final};ready=true;
+  if(!document.querySelector('.ov.on'))drawAll();else{drawToday();drawCal()}
+}
+const call=(fn,args)=>sb.rpc(fn,{tok:TOK,...args}).then(({error})=>{if(error)throw error}).catch(e=>{console.log(e);toast('저장이 안 됐어요. 인터넷 연결을 확인해 주세요')}).finally(refresh);
+function addPost(text,img){text=(text||'').trim().slice(0,120);if(!text&&!img)return false;const o={who:owner()?'b':'y',text,at:now()};if(img)o.img=img;
+  if(preview){PP[Date.now().toString(36)]=o;saveLocal();return true}
+  S.posts['tmp'+Date.now()]=o;call('add_post',{body:text,image:img||''});return true}
+function delPost(id){if(preview){delete PP[id];saveLocal();return}delete S.posts[id];call('del_post',{pid:id})}
+function write(col,k,obj){
+  if(col==='y'&&preview){PY[k]=obj;saveLocal();return}
+  if(col==='y'){const was=S.kid[k]||{};S.kid[k]=obj;if(obj.amen&&!was.amen)call('kid_mark',{day:k,what:'amen'});else if(obj.open&&!was.open)call('kid_mark',{day:k,what:'open'});return}
+  if(k==='final'){S.final={msg:obj.msg,video:obj.video};call('save_final',{p_msg:obj.msg||'',p_video:obj.video||''});return}
+  const d=DAYS.find(x=>x.k===k);if(d)Object.assign(d.base,{verse:obj.verse,text:obj.text,msg:obj.msg,video:obj.video,raw:false});
+  call('save_day',{day:k,p_verse:obj.verse||'',p_text:obj.text||'',p_msg:obj.msg||'',p_video:obj.video||''});
+}
+async function upload(blob){
+  if(!sb)throw new Error('연결이 안 돼요');
+  const ext=(blob.type.split('/')[1]||'bin').replace('quicktime','mov').replace('jpeg','jpg');
+  const path=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const {error}=await sb.storage.from('media').upload(path,blob,{contentType:blob.type||'application/octet-stream'});
+  if(error)throw error;
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+const yr=k=>({...(ys()[k]||{})});
+const br=k=>k==='final'?{...(S.final||{})}:{...(DAYS.find(d=>d.k===k)?.base||{})};
+const eff=d=>({verse:d.base.verse||'',text:d.base.text||'',msg:d.base.msg||'',q:d.qdef,video:d.base.video||'',audio:'',sp:d.base.sp||'',bans:''});
+const now=()=>Date.now()+(preview?off:0)*864e5;
+const todayNum=()=>{const t=new Date(now());return t.getFullYear()*1e4+(t.getMonth()+1)*100+t.getDate()};
+const today=()=>DAYS.find(d=>d.num===todayNum());
+const inRange=()=>todayNum()>=DAYS[0].num&&todayNum()<=DAYS[DAYS.length-1].num;
+const openable=d=>d.num===todayNum()||(d.grace&&inRange());
+const both=d=>{const a=postsOn(d.k);return a.some(p=>p.who==='y')&&a.some(p=>p.who==='b')};
+const yPosted=d=>postsOn(d.k).some(p=>p.who==='y');
+function points(){let p=0;for(const d of DAYS){const y=ys()[d.k]||{};p+=(y.amen?15:0)+(yPosted(d)?5:0)+(both(d)?10:0)}return p}
+const lvl=()=>{const p=points();let l=0;while(l<LV.length-1&&p>=LV[l+1][0])l++;return l};
+
+/* ---------- 하트 ---------- */
+function drawHero(){
+  const l=lvl(),sc=.72+l*.045,d=today(),y=d?ys()[d.k]||{}:{};
+  const face=owner()?'ok':d&&y.amen?(both(d)?'love':'happy'):d?'ok':'sleepy';
+  const eyes=face==='love'?`<path transform="translate(-30,-16) scale(.75)" d="M12 21s-9-6-9-12a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z" fill="#3a1a22"/><path transform="translate(12,-16) scale(.75)" d="M12 21s-9-6-9-12a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z" fill="#3a1a22"/>`
+    :face==='happy'?`<path d="M-30,-6 q9,-11 18,0 M12,-6 q9,-11 18,0" stroke="#3a1a22" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    :face==='sleepy'?`<path d="M-30,-4 h18 M12,-4 h18" stroke="#3a1a22" stroke-width="5" stroke-linecap="round"/>`
+    :`<g class="blink"><ellipse cx="-21" cy="-6" rx="7" ry="8" fill="#3a1a22"/><ellipse cx="21" cy="-6" rx="7" ry="8" fill="#3a1a22"/><circle cx="-18" cy="-9" r="2.6" fill="#fff"/><circle cx="24" cy="-9" r="2.6" fill="#fff"/></g>`;
+  const wings=l>=4?`<path d="M-70,-20 q-40,-30 -36,10 q10,18 36,6z" fill="#fff" stroke="#ffc2cd" stroke-width="3"/><path d="M70,-20 q40,-30 36,10 q-10,18 -36,6z" fill="#fff" stroke="#ffc2cd" stroke-width="3"/>`:'';
+  const glow=l>=6?`<circle r="96" fill="#ffd6de" opacity=".55"/>`:l>=2?`<circle r="80" fill="#ffe8ec" opacity=".7"/>`:'';
+  const halo=l>=7?`<ellipse cx="0" cy="-86" rx="30" ry="8" fill="none" stroke="#f2b705" stroke-width="5"/>`:'';
+  const spark=l>=2?[[-80,-60],[84,-40],[-70,50],[78,60]].map(([x,y],i)=>`<path transform="translate(${x},${y}) scale(${.6+i%2*.3})" d="M0-10L3-3 10 0 3 3 0 10-3 3-10 0-3-3z" fill="#f2b705"/>`).join(''):'';
+  $('hero').innerHTML=`${glow}${spark}<g class="bob"><g id="hb" transform="scale(${sc})">${wings}
+    <ellipse cx="0" cy="92" rx="46" ry="8" fill="#000" opacity=".08"/>
+    <path d="M0,78 C-40,50 -92,18 -92,-28 C-92,-62 -64,-82 -40,-82 C-20,-82 -6,-70 0,-56 C6,-70 20,-82 40,-82 C64,-82 92,-62 92,-28 C92,18 40,50 0,78Z" fill="#ff5b74"/>
+    <path d="M-62,-48 q10,-22 32,-20" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".55"/>
+    ${eyes}<ellipse cx="-38" cy="14" rx="10" ry="6" fill="#ffb3c1"/><ellipse cx="38" cy="14" rx="10" ry="6" fill="#ffb3c1"/>
+    <path d="M-9,12 q9,9 18,0" stroke="#3a1a22" stroke-width="4.5" fill="none" stroke-linecap="round"/>${halo}</g></g>${face==='sleepy'?`<text x="46" y="-62" font-family="Jua" font-size="22" fill="#b9aaae">z z</text>`:''}`;
+  const p=points(),nx=LV[l+1];
+  $('lvname').textContent=`Lv.${l+1} ${LV[l][1]}`;$('lvnum').textContent=nx?`${p} / ${nx[0]}`:`${p}`;
+  $('lvfill').style.width=(nx?(p-LV[l][0])/(nx[0]-LV[l][0])*100:100)+'%';
+}
+function squish(){if(reduce)return;const g=$('hb');if(!g)return;g.parentNode.classList.remove('squish');void g.getBoundingClientRect();g.parentNode.classList.add('squish')}
+{let h='';for(let i=0;i<8;i++)h+=`<svg class="mini" style="left:${5+i*12}%;animation-delay:-${i*.9}s;animation-duration:${6+i%3*2}s" width="${12+i%3*6}" height="${12+i%3*6}" viewBox="0 0 24 24"><path d="M12 21s-9-6-9-12a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z" fill="#ff8fa3"/></svg>`;$('stage').insertAdjacentHTML('afterbegin',h)}
+let pats=0;
+$('hero').addEventListener('click',e=>{squish();pats++;heartsPop(1,e);if(pats%4===0)say(['헤헤 간지러워','좋아좋아','두근두근','사랑해!'][Math.random()*4|0])});
+$('hero').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();squish();heartsPop(1)}});
+function heartsPop(n,e){const r=$('stage').getBoundingClientRect();for(let i=0;i<n;i++){const p=document.createElement('div');p.className='pop';p.innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 21s-9-6-9-12a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z" fill="#ff5b74"/></svg>`;
+  const x=e?e.clientX-r.left:r.width/2+(Math.random()-.5)*160,y=e?e.clientY-r.top:r.height*.55+(Math.random()-.5)*60;p.style.left=(x-12)+'px';p.style.top=(y-12)+'px';p.style.animationDelay=i*.08+'s';$('stage').appendChild(p);setTimeout(()=>p.remove(),1200)}}
+
+/* ---------- 오늘 ---------- */
+let focusK=null;
+const curDay=()=>focusK?DAYS.find(d=>d.k===focusK):today();
+const BOX=(w,c1,c2)=>`<svg width="${w}" height="${w}" viewBox="0 0 150 150"><rect x="22" y="62" width="106" height="78" rx="8" fill="${c1}"/><rect x="14" y="44" width="122" height="26" rx="6" fill="${c2}"/><rect x="66" y="44" width="18" height="96" fill="#f2b705"/><path d="M75 44c-14-26-40-16-30-2 6 6 30 2 30 2zm0 0c14-26 40-16 30-2-6 6-30 2-30 2z" fill="#f2b705"/></svg>`;
+const when=x=>x?new Date(x).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';
+const stamp=at=>{const t=new Date(at);return `${t.getMonth()+1}.${t.getDate()} ${t.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}`};
+function boardList(n){const L=sorted().slice(0,n||9999),mine=owner()?'b':'y';
+  return L.length?L.map(p=>`<div class="pst ${p.who==='b'?'pb':'py'}"><small>${p.who==='b'?ME:NAME} · ${stamp(p.at)}${p.who===mine||owner()?` <button class="pdel" data-del="${esc(p.id)}" aria-label="지우기">지우기</button>`:''}</small>${p.img?`<img class="pimg" src="${esc(vsrc(p.img))}" alt="${p.who==='b'?ME:NAME}가 올린 사진" loading="lazy">`:''}${p.text?`<p>${esc(p.text)}</p>`:''}</div>`).join(''):`<p class="note">아직 남긴 한마디가 없어요. 먼저 남겨 볼까요?</p>`}
+function boardBox(n,sfx){return `<div class="qcard"><span class="lab">우리 게시판 · 서로 한마디씩 짧게</span>
+   <div class="pin"><button class="phb" data-photo="pin${sfx}" aria-label="사진 올리기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input id="pin${sfx}" maxlength="120" placeholder="${owner()?NAME:ME}에게 짧게 한마디" autocomplete="off"><button data-send="pin${sfx}">남기기</button></div>
+   <div class="posts">${boardList(n)}</div>${n&&sorted().length>n?`<button class="qbtn" data-more="1">전체 보기 (${sorted().length})</button>`:''}</div>`}
+function drawToday(){
+  const td=today(),d=curDay(),t=new Date(now());
+  $('date').textContent=t.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})+(td&&td.base.sp?' · '+td.base.sp:'');
+  if(owner())$('title').textContent=`${SIGN}의 선물함`;else $('title').innerHTML=`사랑해 ${esc(NAME)} <svg class="th" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-9-6-9-12a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z" fill="#e8344e"/></svg>`;
+  const left=Math.max(0,Math.ceil((new Date(2027,0,31)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5));
+  if(td){$('dn').textContent=(td.i+1)+'일째';$('dl').textContent=`${left}일 남았어요`}else{$('dn').textContent='';$('dl').textContent=''}
+  let h='';
+  if(!d){
+    if(todayNum()<DAYS[0].num){const n=Math.ceil((new Date(2026,11,22)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);h=`<div class="wait"><b>D-${n}</b>12월 22일 화요일부터 매일 선물이 열려요</div>`}
+    else h=`<button class="gift" id="final">${BOX(56,'#fff','#ffe3e8')}<span><b>마지막 선물이 도착했어요</b><small>${DAYS.length}일 동안 함께해 줘서 고마워</small></span></button>`;
+    $('feed').innerHTML=h;$('dot').hidden=true;drawHero();return;
+  }
+  const e=eff(d),y=ys()[d.k]||{};
+  if(focusK)h+=`<div class="wait" style="margin-bottom:12px;padding:10px"><b style="font-size:18px">${esc(d.full)} ${esc(e.sp)}</b>핸드폰을 못 봤을 수도 있는 날이라 지금 열어도 돼요 · <a href="#today" id="back" style="color:var(--red)">오늘로 돌아가기</a></div>`;
+  if(owner()){
+    h+=`<div class="status"><span class="${y.open?'ok':''}">${y.open?`선물 열어 봄 ${when(y.open)}`:'아직 선물을 안 열었어요'}</span><span class="${y.amen?'ok':''}">${y.amen?`${NAME}가 사랑을 전했어요`:'아직 사랑 전이에요'}</span></div>`;
+    h+=`<button class="gift seen" id="gift">${BOX(56,'#e8344e','#ff4b5e')}<span><b>오늘 ${NAME}에게 간 선물</b><small>${e.video||e.audio?'영상/목소리 · ':''}${esc(e.verse||'말씀 미정')} · 눌러서 보기</small></span></button>`;
+    if(!e.msg&&!e.video&&!e.text)h+=`<p class="note">오늘 선물이 아직 비어 있어요. 아래 "준비하기"에서 채울 수 있어요.</p>`;
+  }else{
+    h+=y.open?`<button class="gift seen" id="gift">${BOX(56,'#e8344e','#ff4b5e')}<span><b>오늘의 선물 다시 보기</b><small>${y.amen?'보원이에게 사랑을 전했어요 · ':''}${esc(e.verse)}</small></span></button>`
+      :`<button class="gift" id="gift"><span class="wob">${BOX(64,'#fff','#ffe3e8')}</span><span><b>${esc(e.sp?e.sp+' 선물':'오늘의 선물')}이 왔어요</b><small>${ME}가 준비한 선물 · 눌러서 열기</small></span></button>`;
+  }
+  if(!owner()&&d.k==='01-31'&&y.amen)h+=`<button class="gift" id="final" style="margin-top:12px">${BOX(56,'#fff','#ffe3e8')}<span><b>마지막 선물이 도착했어요</b><small>${DAYS.length}일 동안 함께해 줘서 고마워</small></span></button>`;
+  h+=boardBox(5,'');
+  if(!focusK&&!owner()){const later=DAYS.filter(x=>x.grace&&x.k!==d.k&&openable(x)&&!(ys()[x.k]?.amen));
+    if(later.length)h+=`<div class="later"><h3>언제든 열 수 있는 날</h3>${later.map(x=>`<button data-k="${x.k}"><span>${esc(x.full)} ${esc(x.base.sp||'')}</span><small>${ys()[x.k]?.open?'열어 봤어요':'아직 안 열었어요'}</small></button>`).join('')}</div>`}
+  const ae=document.activeElement,keepId=ae&&ae.id&&ae.id.startsWith('pin')?ae.id:null,kv={};document.querySelectorAll('[id^=pin]').forEach(x=>kv[x.id]=x.value);
+  $('feed').innerHTML=h;restorePin(kv,keepId);
+  $('dot').hidden=owner()||!td||!!(ys()[td.k]?.amen);
+  drawHero();
+}
+$('feed').addEventListener('click',e=>{
+  if(e.target.id==='back'){e.preventDefault();focusK=null;drawAll();return}
+  const lb=e.target.closest('.later button');if(lb){focusK=lb.dataset.k;drawAll();scrollTo(0,0);return}
+  if(e.target.closest('#final')){finale();return}
+  if(e.target.closest('#gift')){openGift(curDay());return}
+});
+function restorePin(kv,keepId){for(const id in kv){const x=$(id);if(x)x.value=kv[id]}if(keepId){const x=$(keepId);if(x){x.focus();const n=x.value.length;try{x.setSelectionRange(n,n)}catch(e){}}}}
+function send(inId){const x=$(inId);if(!x)return;const b=lvl(),d=today();if(addPost(x.value)){x.value='';drawAll();heartsPop(3);squish();
+  say(d&&both(d)?'오늘 둘 다 한마디 남겼어!':owner()?`${NAME}가 보면 좋아하겠다`:`${ME}가 보면 좋아할 거야`);const l=lvl();if(l>b)toast(`하트가 자랐어요! ${LV[l][1]}`)}}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('[data-send]');if(sb){send(sb.dataset.send);return}
+  const db_=e.target.closest('[data-del]');if(db_){delPost(db_.dataset.del);drawAll();return}
+  if(e.target.closest('[data-more]')){location.hash='box';if(owner())boardSheet()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('pin')&&!e.isComposing){e.preventDefault();send(e.target.id)}});
+document.addEventListener('click',e=>{const pb=e.target.closest('[data-photo]');if(!pb)return;const f=$('pimg');f.value='';f.dataset.in=pb.dataset.photo;f.click()});
+async function shrink(file){try{const bm=await createImageBitmap(file);const m=1600,sc=Math.min(1,m/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}}
+$('pimg').addEventListener('change',async e=>{const f=e.target.files?.[0],inId=e.target.dataset.in;if(!f)return;
+  if(!/^image\//.test(f.type)){toast('사진만 올릴 수 있어요');return}
+  toast('사진 올리는 중...');
+  try{const blob=await shrink(f);let id;
+    if(!preview)id=await upload(blob);
+    else id=URL.createObjectURL(blob);
+    const x=$(inId),b=lvl();if(addPost(x?x.value:'',id)){if(x)x.value='';drawAll();heartsPop(3);squish();say('사진 고마워!');const l=lvl();if(l>b)toast(`하트가 자랐어요! ${LV[l][1]}`)}
+  }catch(err){toast(err?.message?'사진을 올리지 못했어요: '+err.message:`사진을 올리지 못했어요. 다시 해 볼래요?`)}});
+function boardSheet(){show(`<span class="tag">우리 게시판</span><h3>서로 남긴 한마디</h3>${boardBox(0,'S')}<button class="big alt" id="ok">닫기</button>`);$('ok').onclick=close}
+
+/* ---------- 선물 열기 ---------- */
+const ov=$('ov'),sh=$('sheet');
+const close=()=>{ov.classList.remove('on');sh.querySelectorAll('video,audio').forEach(v=>v.pause());drawAll()};
+const show=h=>{sh.innerHTML=`<button class="x" aria-label="닫기">×</button>`+h;sh.querySelector('.x').onclick=close;ov.classList.add('on');sh.scrollTop=0};
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+const head=d=>`<span class="tag">${esc(d.full)}${d.base.sp?' · '+esc(d.base.sp):''}</span>`;
+const vsrc=id=>/^(https:|blob:)/.test(String(id))?String(id):'';
+function media(e){let h='';
+  if(e.video)h+=`<video controls playsinline preload="metadata" src="${esc(vsrc(e.video))}"></video>`;
+  if(e.audio)h+=`<div class="card"><small>${ME}의 목소리로 듣는 말씀</small><audio controls preload="metadata" src="${esc(e.audio)}"></audio></div>`;
+  return h}
+function openGift(d){
+  const y=yr(d.k);
+  if(!owner()&&!y.open){
+    show(`${head(d)}<h3>${ME}가 보낸 선물</h3><button class="boxanim" id="bx" aria-label="선물 열기">${BOX(150,'#e8344e','#ff4b5e')}</button><p class="note" style="text-align:center">상자를 눌러서 열어요</p>`);
+    $('bx').onclick=()=>{y.open=Date.now();write('y',d.k,y);content(d)};return}
+  content(d);
+}
+function content(d){
+  const e=eff(d),y=ys()[d.k]||{};
+  show(`${head(d)}<h3>${owner()?`${NAME}에게 간 선물`:`${ME}가 보낸 선물`}</h3>
+   ${media(e)}
+   ${e.verse||e.text?`<div class="card"><small>오늘의 말씀</small>${e.text?`<div class="w">${esc(e.text)}</div>`:''}<b class="r">${esc(e.verse)}</b></div>`:''}
+   <div class="letter">${d.base.raw?esc(e.msg):`${esc(NAME)}에게\n\n${esc(e.msg||GENERIC[d.i%GENERIC.length])}\n\n— ${SIGN}`}</div>
+   ${owner()?`<button class="big alt" id="edit">이 날 선물 고치기</button>`:y.amen?`<p class="note" style="text-align:center">보원이에게 사랑을 전했어요 ${when(y.amen)}</p><button class="big alt" id="ok">닫기</button>`:`<button class="big" id="amen">사랑해 보원 ❤️</button>`}`);
+  if($('ok'))$('ok').onclick=close;
+  if($('edit'))$('edit').onclick=()=>editDay(d);
+  if($('amen'))$('amen').onclick=()=>{const r=yr(d.k);r.amen=Date.now();if(!r.open)r.open=r.amen;const b=lvl();write('y',d.k,r);close();location.hash='today';
+    setTimeout(()=>{heartsPop(8);squish();say(both(d)?'오늘도 우리 하트 두근두근':`${ME}에게 한마디 남겨 볼래?`);const a=lvl();if(a>b)setTimeout(()=>{toast(`하트가 자랐어요! ${LV[a][1]}`)},900)},200)};
+}
+function viewDay(d){
+  const e=eff(d),y=ys()[d.k]||{};
+  show(`${head(d)}<h3>${esc(d.full)}의 기록</h3>${y.open||owner()?media(e):''}
+   ${y.open||owner()?`${e.verse?`<div class="card"><small>그날의 말씀</small>${e.text?`<div class="w">${esc(e.text)}</div>`:''}<b class="r">${esc(e.verse)}</b></div>`:''}<div class="letter">${esc(e.msg||GENERIC[d.i%GENERIC.length])}</div>`:''}
+   ${postsOn(d.k).length?`<div class="card"><small>그날 남긴 한마디</small>${postsOn(d.k).sort((a,b)=>a.at-b.at).map(p=>`<div class="w" style="font-size:16px"><b style="font-family:Jua;font-weight:400">${p.who==='b'?ME:NAME}</b> ${esc(p.text)}</div>`).join('')}</div>`:''}
+   ${owner()?`<button class="big alt" id="edit">이 날 선물 고치기</button>`:''}<button class="big" id="ok">닫기</button>`);
+  $('ok').onclick=close;if($('edit'))$('edit').onclick=()=>editDay(d);
+}
+function finale(){
+  const all=sorted().reverse(),opened=DAYS.filter(d=>ys()[d.k]?.open).length,photos=all.filter(p=>p.img).length;
+  const fv=bs().final?.video||'';
+  show(`<span class="tag">2026년 12월 22일 – 2027년 1월 31일</span><h3>마지막 선물</h3><div style="text-align:center">${BOX(120,'#e8344e','#ff4b5e')}</div>
+   ${fv?`<video controls playsinline preload="metadata" src="${esc(vsrc(fv))}"></video>`:''}
+   <div class="letter">${esc((bs().final?.msg)||FINAL.msg)}</div>
+   <div class="card"><small>우리가 함께한 ${DAYS.length}일</small><div class="w">선물 ${opened}개를 열고, 한마디 ${all.length}개와 사진 ${photos}장을 남겼어요.</div></div>
+   <div class="card"><small>우리 게시판</small><div class="posts">${all.length?all.map(p=>`<div class="pst ${p.who==='b'?'pb':'py'}"><small>${p.who==='b'?ME:NAME} · ${stamp(p.at)}</small>${p.img?`<img class="pimg" src="${esc(vsrc(p.img))}" alt="" loading="lazy">`:''}${p.text?`<p>${esc(p.text)}</p>`:''}</div>`).join(''):'<p class="note">남긴 한마디가 없어요</p>'}</div></div>
+   <button class="big" id="kimg">이미지로 저장하기</button><button class="big alt" id="kpdf">PDF로 저장하기</button><p class="note" id="kn">우리의 41일을 한 장의 앨범으로 만들어 저장해요</p>
+   <button class="big alt" id="ok">고마워</button>`);
+  $('ok').onclick=close;$('kimg').onclick=()=>keep('img');$('kpdf').onclick=()=>keep('pdf');
+}
+/* ---------- 추억 앨범 만들기 (이미지/PDF) ---------- */
+
+const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+function wrap(c,text,maxW){const out=[];for(const para of String(text).split('\n')){let line='';for(const ch of para){if(c.measureText(line+ch).width>maxW&&line){out.push(line);line=ch.trim()?ch:''}else line+=ch}out.push(line)}return out}
+function heartPath(c,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=col;c.beginPath();c.moveTo(0,78);c.bezierCurveTo(-40,50,-92,18,-92,-28);c.bezierCurveTo(-92,-62,-64,-82,-40,-82);c.bezierCurveTo(-20,-82,-6,-70,0,-56);c.bezierCurveTo(6,-70,20,-82,40,-82);c.bezierCurveTo(64,-82,92,-62,92,-28);c.bezierCurveTo(92,18,40,50,0,78);c.fill();c.restore()}
+async function buildPages(){
+  await Promise.all(['700 40px Jua','34px "Gowun Dodum"'].map(f=>document.fonts?.load(f).catch(()=>{})));
+  const W=1080,H=1528,M=90,CW=W-M*2,pages=[];let c,y;
+  const page=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;c=cv.getContext('2d');c.fillStyle='#fff6f7';c.fillRect(0,0,W,H);c.fillStyle='#e8344e';c.fillRect(0,0,W,14);pages.push(cv);y=M;
+    c.font='22px "Gowun Dodum", sans-serif';c.fillStyle='#b9aaae';c.textAlign='right';c.fillText(`사랑해 연우 · ${pages.length}`,W-M,H-50);c.textAlign='left'};
+  const need=h=>{if(y+h>H-110)page()};
+  const text=(t,font,col,lh)=>{c.font=font;c.fillStyle=col;for(const ln of wrap(c,t,CW)){need(lh);c.fillText(ln,M,y+lh*.78);y+=lh}};
+  /* 표지 */
+  page();heartPath(c,W/2,430,2.3,'#ff5b74');c.fillStyle='#fff';c.globalAlpha=.5;c.lineWidth=18;c.strokeStyle='#fff';c.beginPath();c.moveTo(W/2-140,330);c.quadraticCurveTo(W/2-118,282,W/2-70,286);c.stroke();c.globalAlpha=1;
+  c.textAlign='center';c.font='88px Jua, sans-serif';c.fillStyle='#2a1f22';c.fillText(`사랑해 ${NAME}`,W/2,760);
+  c.font='34px "Gowun Dodum", sans-serif';c.fillStyle='#7a6a6e';c.fillText('2026년 12월 22일 – 2027년 1월 31일',W/2,830);c.fillText(`${DAYS.length}일 동안의 우리 기록`,W/2,880);
+  const all=sorted().reverse(),opened=DAYS.filter(d=>ys()[d.k]?.open).length;
+  c.font='38px Jua, sans-serif';c.fillStyle='#e8344e';c.fillText(`선물 ${opened}개 · 한마디 ${all.filter(p=>p.text).length}개 · 사진 ${all.filter(p=>p.img).length}장`,W/2,1000);
+  c.font='30px "Gowun Dodum", sans-serif';c.fillStyle='#7a6a6e';c.fillText(`${NAME}와 ${SIGN}`,W/2,1380);c.textAlign='left';
+  /* 마지막 편지 */
+  page();text('마지막 편지','56px Jua, sans-serif','#e8344e',80);y+=20;text((bs().final?.msg)||FINAL.msg,'36px "Gowun Dodum", sans-serif','#2a1f22',62);
+  /* 게시판 */
+  page();text('우리 게시판','56px Jua, sans-serif','#e8344e',80);y+=16;
+  if(!all.length)text('남긴 한마디가 없어요','34px "Gowun Dodum", sans-serif','#7a6a6e',56);
+  for(const p of all){
+    const im=p.img?await loadImg(vsrc(p.img)):null;
+    let ih=0,iw=0;if(im){iw=CW;ih=Math.min(760,im.height*CW/im.width);iw=im.width*ih/im.height}
+    need(60+(im?Math.min(ih+20,300):50));
+    c.font='30px Jua, sans-serif';c.fillStyle=p.who==='b'?'#2b7bb9':'#e8344e';c.fillText(`${p.who==='b'?ME:NAME} · ${stamp(p.at)}`,M,y+28);y+=48;
+    if(im){need(ih+16);c.save();c.beginPath();c.roundRect?c.roundRect(M,y,iw,ih,22):c.rect(M,y,iw,ih);c.clip();c.drawImage(im,M,y,iw,ih);c.restore();y+=ih+16}
+    if(p.text)text(p.text,'34px "Gowun Dodum", sans-serif','#2a1f22',56);
+    y+=30;c.fillStyle='#f1dde1';c.fillRect(M,y-14,CW,2);
+  }
+  return pages;
+}
+async function saveFile(name,blob){
+  try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e?.name==='AbortError')return true}
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('저장했어요');return true}catch(e){return false}
+}
+async function keep(kind){
+  const n=$('kn'),bi=$('kimg'),bp=$('kpdf');bi.disabled=bp.disabled=true;n.textContent='앨범을 만들고 있어요...';
+  try{
+    const pages=await buildPages();
+    if(kind==='pdf'){
+      if(!window.jspdf)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+      const pdf=new window.jspdf.jsPDF({unit:'px',format:[1080,1528],hotfixes:['px_scaling'],compress:true});
+      pages.forEach((p,i)=>{if(i)pdf.addPage([1080,1528]);pdf.addImage(p.toDataURL('image/jpeg',.88),'JPEG',0,0,1080,1528)});
+      const blob=pdf.output('blob');
+      if(!await saveFile('사랑해연우_41일.pdf',blob))n.textContent='이 화면에서는 PDF를 바로 저장할 수 없어요. "이미지로 저장하기"를 눌러 주세요.';else n.textContent='PDF를 만들었어요';
+    }else{
+      const sc=Math.min(1,22000/(pages.length*1528)),w=Math.round(1080*sc),h=Math.round(1528*sc);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h*pages.length;const c=cv.getContext('2d');pages.forEach((p,i)=>c.drawImage(p,0,i*h,w,h));
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
+      if(await saveFile('사랑해연우_41일.jpg',blob))n.textContent='앨범 이미지를 만들었어요';
+      else{const u=URL.createObjectURL(blob);n.innerHTML='';const t=document.createElement('p');t.className='note';t.textContent='아래 이미지를 길게 눌러 사진에 저장해 주세요';const im=document.createElement('img');im.src=u;im.alt='우리 41일 앨범';im.style.cssText='width:100%;border-radius:12px;margin-top:8px';n.append(t,im)}
+    }
+  }catch(e){console.log(e);n.textContent='앨범을 만들지 못했어요. 다시 해 볼래요?'}
+  bi.disabled=bp.disabled=false;
+}
+
+/* ---------- 보원이 준비하기 ---------- */
+function editDay(d){
+  const isF=d==='final',k=isF?'final':d.k,e=isF?{msg:bs().final?.msg??FINAL.msg,video:bs().final?.video||''}:eff(d),b=br(k);
+  show(`<span class="tag">${isF?'마지막 날 이후':esc(d.full)+(d.base.sp?' · '+esc(d.base.sp):'')}</span><h3>${isF?'마지막 선물 준비':'선물 준비하기'}</h3>
+   ${isF?'':`<label class="f" for="fv">말씀 장절</label><input class="f" id="fv" value="${esc(e.verse)}">
+   <label class="f" for="ft">말씀 본문</label><textarea id="ft" style="min-height:80px" placeholder="직접 적어 주세요">${esc(e.text)}</textarea>`}
+   <label class="f" for="fm">편지</label><textarea id="fm" style="min-height:140px">${esc(e.msg)}</textarea>
+   <label class="f">영상 (내 목소리로 읽는 말씀, 짧은 인사 등)</label>
+   <div id="vbox">${e.video?`<video controls playsinline preload="metadata" src="${esc(vsrc(e.video))}"></video><button class="big alt sm" id="vdel">영상 빼기</button>`:''}</div>
+   <button class="big alt sm" id="vup">${e.video?'다른 영상으로 바꾸기':'영상 올리기'}</button><p class="note" id="vn">휴대폰 카메라로 찍은 영상 (48MB까지, 1분 안쪽 추천)</p>
+   <button class="big" id="sv">저장하기</button>`);
+  let vid=e.video;
+  $('vup').onclick=()=>{$('vid').value='';$('vid').click()};
+  if($('vdel'))$('vdel').onclick=()=>{vid='';$('vbox').innerHTML='<p class="note">저장하면 영상이 빠져요</p>'};
+  $('vid').onchange=async ev=>{const f=ev.target.files?.[0];if(!f)return;if(f.size>48*1024*1024){toast('48MB가 넘어요. 더 짧게 찍어 주세요');return}
+    $('vn').textContent='올리는 중...';try{vid=await upload(f);$('vbox').innerHTML=`<video controls playsinline src="${esc(vsrc(vid))}"></video>`;$('vn').textContent='올렸어요. 저장하기를 눌러 주세요'}catch(err){$('vn').textContent='올리지 못했어요: '+(err?.message||'')}};
+  $('sv').onclick=()=>{
+    b.msg=$('fm').value;b.video=vid;
+    if(!isF){b.verse=$('fv').value;b.text=$('ft').value}
+    write('b',k,b);toast('저장했어요');close();
+  };
+}
+
+/* ---------- 달력 ---------- */
+function drawCal(){
+  const tn=todayNum();let h='',m=0;
+  DAYS.forEach(d=>{
+    if(d.m!==m){m=d.m;h+=`<div class="mon">${m===12?'2026년 12월':'2027년 1월'}</div>`+['일','월','화','수','목','금','토'].map(w=>`<div class="wk">${w}</div>`).join('')+'<span></span>'.repeat(d.dow)}
+    const y=ys()[d.k]||{};let cls=y.open&&both(d)?'both':y.open?'op':d.num===tn?'tdy':d.grace&&openable(d)?'grace':d.num<tn?'miss':'';
+    h+=`<button class="day ${cls}${d.base.sp?' sp':''}" data-i="${d.i}" aria-label="${esc(d.label)}">${esc(d.label.split('.')[1])}</button>`;
+  });
+  $('days').innerHTML=h;
+  $('s1').textContent=DAYS.filter(d=>ys()[d.k]?.open).length;$('s2').textContent=DAYS.filter(both).length;$('s3').textContent=DAYS.filter(d=>d.num>tn).length;
+}
+$('days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;const d=DAYS[+b.dataset.i],tn=todayNum(),y=ys()[d.k]||{};
+  if(owner()){viewDay(d);return}
+  if(d.num===tn){focusK=null;location.hash='today';drawAll();return}
+  if(d.grace&&openable(d)){focusK=d.k;location.hash='today';drawAll();return}
+  if(y.open||postsOn(d.k).length)viewDay(d);else if(d.num>tn)toast(`${d.full}에 열려요`);else toast(`${d.full} 선물은 그날에만 열렸어요`)});
+
+/* ---------- 우리 기록 / 준비 ---------- */
+function drawBox(){
+  if(owner()){
+    $('boxT').textContent='선물 준비하기';$('boxP').textContent=`날짜를 눌러 ${NAME}에게 갈 편지, 말씀, 영상을 넣어요.`;$('navBox').textContent='준비하기';
+    const ready=d=>{const e=eff(d);return [e.msg?1:0,e.text?1:0,e.video||e.audio?1:0]};
+    $('box').innerHTML=`<div class="tip">편지는 미리 예시가 들어 있어요. 말씀 본문과 영상은 직접 넣어 주세요. ${NAME}는 그날이 되어야 볼 수 있어요.</div>`+
+      DAYS.map(d=>{const [a,b2,c]=ready(d),e=eff(d);return `<button class="prep" data-k="${d.k}"><b>${esc(d.label)}</b><span class="t">${esc(e.sp||e.verse)}</span><span class="chips"><i class="${a?'on':''}">편지</i><i class="${b2?'on':''}">본문</i><i class="${c?'on':''}">영상</i></span></button>`}).join('')+
+      `<button class="big alt sm" id="endOwner" style="margin:0 0 10px">엔딩 미리 보기</button><button class="prep" data-k="final"><b>끝</b><span class="t">마지막 선물 (1/31 다음 날 열려요)</span><span class="chips"><i class="on">편지</i><i class="${bs().final?.video?'on':''}">영상</i></span></button>`;
+    return;
+  }
+  $('boxT').textContent='우리 게시판';$('boxP').textContent=`${ME}와 서로 짧게 한마디씩 남겨요.`;$('navBox').textContent='게시판';
+  const ae=document.activeElement,keepId=ae&&ae.id==='pinB'?'pinB':null,kv={};if($('pinB'))kv.pinB=$('pinB').value;
+  $('box').innerHTML=boardBox(0,'B');restorePin(kv,keepId);
+}
+$('box').addEventListener('click',e=>{if(e.target.closest('#endOwner')){finale();return}const p=e.target.closest('.prep');if(p){editDay(p.dataset.k==='final'?'final':DAYS.find(d=>d.k===p.dataset.k));return}
+  const l=e.target.closest('.log');if(l)viewDay(DAYS[+l.dataset.i])});
+
+/* ---------- 화면 전환, 말풍선 ---------- */
+let bt,tt;
+const say=m=>{const b=$('bub');b.textContent=m;b.style.opacity=1;clearTimeout(bt);bt=setTimeout(()=>b.style.opacity=0,2600)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+function route(){const v=['today','calendar','box'].includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  ['today','calendar','box'].forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('.nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+addEventListener('hashchange',route);
+function greet(){const d=today(),y=d?ys()[d.k]||{}:{};
+  if(owner()){say(d&&yPosted(d)?`${NAME}가 한마디 남겼어!`:y.amen?`${NAME}가 사랑을 전했어`:`${NAME}를 기다리는 중`);return}
+  if(!d)say(todayNum()<DAYS[0].num?'곧 만나요!':'마지막 선물이 왔어!');else if(!y.open)say(`${ME}가 선물 두고 갔어!`);else if(!y.amen)say('보원이한테 사랑해 해 줄래?');else if(!yPosted(d))say(`${ME}에게 한마디 남겨 볼래?`);else say(['오늘도 고마워','내일 또 만나','사랑해!'][Math.random()*3|0])}
+function drawAll(){drawToday();drawCal();drawBox();$('pv').classList.toggle('on',preview);$('ownbar').classList.toggle('on',owner())}
+
+/* 미리보기: 보원이가 연우 화면을 미리 해 보기 */
+const startOff=()=>Math.round((new Date(2026,11,22)-new Date(new Date().toDateString()))/864e5);
+const setPv=v=>{preview=v;focusK=null;if(v&&!Object.keys(PY).length)off=Math.max(off,startOff());saveLocal();location.hash='today';drawAll();greet()};
+$('pvon').onclick=()=>setPv(true);
+$('endv').onclick=()=>{off=Math.round((new Date(2027,1,1)-new Date(new Date().toDateString()))/864e5);focusK=null;saveLocal();drawAll();setTimeout(finale,200)};$('pvoff').onclick=()=>setPv(false);
+{let n=0,t;$('title').addEventListener('click',()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,1500);if(n>=5){n=0;setPv(!preview)}})}
+$('prev').onclick=()=>{off--;focusK=null;saveLocal();drawAll();greet()};
+$('next').onclick=()=>{off++;focusK=null;saveLocal();drawAll();greet()};
+$('reset').onclick=()=>{PY={};off=startOff();focusK=null;saveLocal();drawAll();toast('처음부터 다시 시작해요')};
+
+route();drawAll();setTimeout(greet,700);
+if(!TOK){document.body.insertAdjacentHTML('afterbegin','<div style="max-width:560px;margin:0 auto;padding:12px 16px;background:#2a1f22;color:#fff;font-size:14px">받은 링크로 열어 주세요. 열쇠가 있는 링크로만 들어올 수 있어요.</div>')}
+refresh();setInterval(()=>{if(!document.hidden)refresh()},30000);
+setInterval(()=>{if(!ov.classList.contains('on'))drawAll()},60000);
+setInterval(()=>{if(!ov.classList.contains('on')&&!document.hidden&&Math.random()<.4)greet()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();greet()}});
+}
+</script>
+</body>
+</html>
