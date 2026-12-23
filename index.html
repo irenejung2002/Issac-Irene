@@ -430,7 +430,7 @@ function content(d){
   show(`${head(d)}<h3>${owner()?`${NAME}에게 간 선물`:`${ME}가 보낸 선물`}</h3>
    ${media(e)}
    ${e.verse||e.text?`<div class="card"><small>오늘의 말씀</small>${e.text?`<div class="w">${esc(e.text)}</div>`:''}<b class="r">${esc(e.verse)}</b></div>`:''}
-   <div class="letter">${d.base.raw?esc(e.msg):`${esc(e.msg||GENERIC[d.i%GENERIC.length])}\n\n— ${SIGN}`}</div>
+   <div class="letter">${d.base.raw?esc(e.msg):`${esc(e.msg||GENERIC[d.i%GENERIC.length])}`}</div>
    ${owner()?`<button class="big alt" id="edit">이 날 선물 고치기</button>`:y.amen?`<p class="note" style="text-align:center">보원이에게 사랑을 전했어요 ${when(y.amen)}</p><button class="big alt" id="ok">닫기</button>`:`<button class="big" id="amen">사랑해 보원 ❤️</button>`}`);
   if($('ok'))$('ok').onclick=close;
   if($('edit'))$('edit').onclick=()=>editDay(d);
